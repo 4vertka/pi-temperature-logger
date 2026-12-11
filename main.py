@@ -2,6 +2,28 @@ import adafruit_dht
 import board
 import time
 import os
+import sqlite3
+
+conn = sqlite3.connect('DHTdata.db')
+cursor = conn.cursor()
+#print('DB connected successfully')
+
+cursor.execute("""
+    CREATE TABLE IF NOT EXISTS data (
+        id INTEGER PRIMARY KEY,
+        temperature TEXT,
+        humidity TEXT
+    )
+""")
+
+cursor.execute("""
+    SELECT * FROM data
+""")
+
+rows = cursor.fetchall()
+
+for row in rows:
+    print(row)
 
 sensor = adafruit_dht.DHT11(board.D4)
 
@@ -12,8 +34,12 @@ while running:
         temperature_c = sensor.temperature
         humidity = sensor.humidity
 
-        print(f"Temp={temperature_c:.1f}ºC, Humidity={humidity:.1f}%")
+        cursor.execute("""
+            INSERT INTO data (temperature, humidity) VALUES (?, ?)
+        """,(f'{temperature_c:.1f}', f'{humidity:.1f}'))
 
+        conn.commit()
+        print(f"Temp={temperature_c:.1f}ºC, Humidity={humidity:.1f}%")
         time.sleep(2)
 
     except RuntimeError as error:
@@ -24,10 +50,12 @@ while running:
     except KeyboardInterrupt:
         print('Program stopped')
         running = False
-        file.close()
+        conn.close()
 
     except Exception as e:
         print('An unexpected error occurred:', str(e))
         running = False
-        file.close()
+        conn.close()
         sensor.exit()
+
+conn.close()
