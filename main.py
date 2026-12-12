@@ -3,10 +3,10 @@ import board
 import time
 import os
 import sqlite3
+from flask import Flask
 
 conn = sqlite3.connect('DHTdata.db')
 cursor = conn.cursor()
-#print('DB connected successfully')
 
 cursor.execute("""
     CREATE TABLE IF NOT EXISTS data (
@@ -27,8 +27,16 @@ for row in rows:
 
 sensor = adafruit_dht.DHT11(board.D4)
 
-running = True
+app = Flask(__name__)
 
+@app.route('/')
+def hello_world():
+    return '<p>Hello World</p>'
+
+if __name__ == '__main__':
+    app.run()
+
+running = True
 while running:
     try:
         temperature_c = sensor.temperature
@@ -59,3 +67,4 @@ while running:
         sensor.exit()
 
 conn.close()
+
