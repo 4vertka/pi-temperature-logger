@@ -1,0 +1,7 @@
+DROP TABLE IF EXISTS dht_data;
+
+CREATE TABLE dht_data (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	temperature TEXT,
+	humidity TEXT
+)
