@@ -1,6 +1,5 @@
 import os
 from flask import Flask, render_template 
-from . import db
 
 def create_app(test_config=None):
     app = Flask(__name__, instance_relative_config=True)
@@ -16,10 +15,10 @@ def create_app(test_config=None):
 
     os.makedirs(app.instance_path, exist_ok=True)
 
-    @app.route('/')
-    def hello():
-        return 'Hello world'
-
+    from . import routes
+    app.register_blueprint(routes.bp)
+    
+    from . import db
     db.init_app(app)
 
     return app
