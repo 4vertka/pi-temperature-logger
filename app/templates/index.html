@@ -1,5 +1,33 @@
 {% extends 'layout.html' %}
 
 {% block content %}
-<h1>Main Page</h1>
+<div style="height: 50vh; width: 50%;">
+    <canvas id="myChart"></canvas>
+</div>
+
+<script>
+    const labels = {{ labels | tojson }};
+    const chartData = {{ data | tojson }};
+
+    const data = {
+        labels: labels,
+        datasets: [{
+            label: 'Sales',
+            backgroundColor: 'rgb(255, 99, 132)',
+            borderColor: 'rgb(255, 99, 132)',
+            data: chartData,
+        }]
+    };
+
+    const config = {
+        type: 'line',
+        data: data,
+        options: { maintainAspectRatio: false }
+    };
+
+    const myChart = new Chart(
+        document.getElementById('myChart'),
+        config
+    );
+</script>
 {% endblock %}
