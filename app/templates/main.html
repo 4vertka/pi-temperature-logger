@@ -3,6 +3,7 @@
 {% block content %}
 <form method="post" action="{{ url_for('.toggle') }}" class="my-3">
   <button type="submit" class="button button1">
+    {{ 'Stop Capture' if capturing else 'Start Capture' }}
   </button>
 </form>
 
@@ -30,7 +31,7 @@
 
       const options = {
         responsive: true,
-        maintainAspectRatio: false,   // use the 300px wrapper height
+        maintainAspectRatio: false,
         animation: false
       };
 

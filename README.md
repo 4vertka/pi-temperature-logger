@@ -2,8 +2,8 @@
 
 A Flask web app for Raspberry Pi that reads temperature and humidity from a DHT11 sensor, saves the readings to SQLite, and shows them as live charts and a table.
 
-![Main](docs/main.png)
-![DB](docs/database.png)
+![Main](docs/dht_data_chart.png)
+![DB](docs/dht_data_db.png)
 
 ## What's Done
 
