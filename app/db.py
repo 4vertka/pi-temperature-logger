@@ -2,38 +2,25 @@ import sqlite3
 from datetime import datetime
 
 import click
-from flask import current_app, g
+from flask import Blueprint, current_app, g
 
-sqlite3.register_converter(
-    'timestamp', lambda v: datetime.fromisoformat(v.decode())
-)
+DATABASE = 'DHTdatabase.sql'
 
-def init_app(app):
-    app.teardown_appcontext(close_db)
-    app.cli.add_command(init_db_command)
+
 
 def get_db():
-    if ('db' not in g):
-        g.db = sqlite3.connect(
-            current_app.config['DATABASE'],
-            detect_types = sqlite3.PARSE_DECLTYPES
-        )
-        g.db.row_factory = sqlite3.Row
-
-    return g.db
+    db = getattr(g, '_database', None)
+    if db is None:
+        db = g._database = sqlite3.connect(DATABASE)
+    return db
 
 def close_db(e=None):
-    db = g.pop('db', None)
-
-    if (db is not None):
+    db = getattr(g, '_database', None)
+    if db is not None:
         db.close()
 
-def init_db():
-    db = get_db()
-    with current_app.open_resource('schema.sql') as f:
-        db.executescript(f.read().decode('utf8'))
-
-@click.command('init-db')
-def init_db_command():
-    init_db()
-    click.echo('Database initialized')
+def init_db(app):
+    with app.app_context():
+        db = get_db()
+        with app.open_resource('schema.sql', mode='r') as f:
+            db.cursor().executescript(f.read())
