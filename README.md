@@ -32,5 +32,3 @@ pip install flask adafruit-circuitpython-dht
 ```bash
 flask --app app run --host=0.0.0.0
 ```
-
-Open `http://<raspberry-pi-ip>:5000` in a browser, then click **Start Capture**.
