@@ -1,7 +1,6 @@
-DROP TABLE IF EXISTS dht_data;
-
-CREATE TABLE dht_data (
+CREATE TABLE IF NOT EXISTS dht_data (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
-	temperature TEXT,
-	humidity TEXT
+	temperature REAL,
+	humidity REAL,
+	timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 )

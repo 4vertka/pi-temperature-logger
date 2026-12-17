@@ -1,5 +1,64 @@
 {% extends 'layout.html' %}
 
 {% block content %}
+<form method="post" action="{{ url_for('.toggle') }}" class="my-3">
+  <button type="submit" class="button button1">
+    {{ 'Stop Capture' if capturing else 'Start Capture' }}
+  </button>
+</form>
 
+<div class="row">
+  <div class="col-12 col-lg-6 mb-4">
+    <h5>Temperature</h5>
+    <canvas id="tempChart"></canvas>
+  </div>
+  <div class="col-12 col-lg-6 mb-4">
+    <h5>Humidity</h5>
+    <canvas id="humChart"></canvas>
+  </div>
+</div>
+
+<script>
+  fetch("{{ url_for('.api_data') }}")
+    .then(r => r.json())
+    .then(data => {
+      // The early 0.0 readings are sensor start-up errors, so skip them
+      const rows = data.filter(d => d.temperature !== 0 || d.humidity !== 0);
+
+      const labels = rows.map(d => d.id);
+
+      new Chart(document.getElementById('tempChart'), {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Temperature (°C)',
+            data: rows.map(d => Number(d.temperature)),
+            borderColor: '#dc3545',
+            backgroundColor: '#dc3545',
+            pointRadius: 3,
+            tension: 0.2
+          }]
+        },
+        options: { animation: false }
+      });
+
+      new Chart(document.getElementById('humChart'), {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Humidity (%)',
+            data: rows.map(d => Number(d.humidity)),
+            borderColor: '#0d6efd',
+            backgroundColor: '#0d6efd',
+            pointRadius: 3,
+            tension: 0.2
+          }]
+        },
+        options: { animation: false }
+      });
+    })
+    .catch(err => console.error('Chart data error:', err));
+</script>
 {% endblock %}
