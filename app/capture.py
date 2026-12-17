@@ -27,7 +27,6 @@ def _capture_loop(app):
                 _stop_event.wait(INTERVAL)
 
             except RuntimeError as error:
-                # DHT11 often fails a read occasionally; just try again
                 print(error.args[0])
                 _stop_event.wait(INTERVAL)
 

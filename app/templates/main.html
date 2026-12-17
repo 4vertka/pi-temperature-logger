@@ -3,18 +3,21 @@
 {% block content %}
 <form method="post" action="{{ url_for('.toggle') }}" class="my-3">
   <button type="submit" class="button button1">
-    {{ 'Stop Capture' if capturing else 'Start Capture' }}
   </button>
 </form>
 
 <div class="row">
   <div class="col-12 col-lg-6 mb-4">
     <h5>Temperature</h5>
-    <canvas id="tempChart"></canvas>
+    <div style="position: relative; width: 100%; max-width: 900px; height: 300px;">
+      <canvas id="temperatureChart"></canvas>
+    </div>
   </div>
   <div class="col-12 col-lg-6 mb-4">
     <h5>Humidity</h5>
-    <canvas id="humChart"></canvas>
+    <div style="position: relative; width: 100%; max-width: 900px; height: 300px;">
+      <canvas id="humidityChart"></canvas>
+    </div>
   </div>
 </div>
 
@@ -22,12 +25,16 @@
   fetch("{{ url_for('.api_data') }}")
     .then(r => r.json())
     .then(data => {
-      // The early 0.0 readings are sensor start-up errors, so skip them
       const rows = data.filter(d => d.temperature !== 0 || d.humidity !== 0);
-
       const labels = rows.map(d => d.id);
 
-      new Chart(document.getElementById('tempChart'), {
+      const options = {
+        responsive: true,
+        maintainAspectRatio: false,   // use the 300px wrapper height
+        animation: false
+      };
+
+      new Chart(document.getElementById('temperatureChart'), {
         type: 'line',
         data: {
           labels: labels,
@@ -40,10 +47,10 @@
             tension: 0.2
           }]
         },
-        options: { animation: false }
+        options: options
       });
 
-      new Chart(document.getElementById('humChart'), {
+      new Chart(document.getElementById('humidityChart'), {
         type: 'line',
         data: {
           labels: labels,
@@ -56,7 +63,7 @@
             tension: 0.2
           }]
         },
-        options: { animation: false }
+        options: options
       });
     })
     .catch(err => console.error('Chart data error:', err));
